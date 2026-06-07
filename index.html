@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Giri</title>
+
+<!-- Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#0b3d91,#1e90ff);
+    color:white;
+    text-align:center;
+}
+
+.container{
+    margin-top:50px;
+}
+
+.glass{
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(15px);
+    border-radius:20px;
+    padding:20px;
+    width:90%;
+    max-width:400px;
+    margin:auto;
+}
+
+input{
+    width:90%;
+    padding:12px;
+    border-radius:10px;
+    border:none;
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+button{
+    padding:15px 25px;
+    font-size:18px;
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+    background:#00ffcc;
+    color:black;
+    transition:0.3s;
+}
+
+button:hover{
+    transform: scale(1.05);
+}
+
+button:disabled{
+    background:gray;
+    cursor:not-allowed;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-around;
+    margin-top:20px;
+}
+
+.card{
+    background: rgba(255,255,255,0.1);
+    padding:10px;
+    border-radius:10px;
+    width:30%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<div class="glass">
+
+<h2>🚀 Join Team Giri</h2>
+
+<input type="text" id="username" placeholder="Enter your name">
+
+<button id="joinBtn">🚀 Join Team Giri</button>
+
+<p id="message"></p>
+
+<h3>Team Giri Members: <span id="count">0</span></h3>
+
+<div class="stats">
+    <div class="card">
+        <h4 id="visitors">0</h4>
+        <p>Visitors</p>
+    </div>
+    <div class="card">
+        <h4 id="members">0</h4>
+        <p>Members</p>
+    </div>
+    <div class="card">
+        <h4 id="rate">0%</h4>
+        <p>Join Rate</p>
+    </div>
+</div>
+
+</div>
+</div>
+
+<script type="module">
+
+// 🔥 Firebase Imports
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    onSnapshot,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// 🔑 Your Firebase Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAvkx1hYKMyL5zxqFNWAqNH6bSJu4rf38k",
+  authDomain: "team-giri.firebaseapp.com",
+  projectId: "team-giri",
+  storageBucket: "team-giri.firebasestorage.app",
+  messagingSenderId: "425449044843",
+  appId: "1:425449044843:web:e401910f764451354f6a2e"
+};
+
+// 🚀 Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// 👀 Visitor Counter (local)
+let visitors = localStorage.getItem("visitors") || 0;
+visitors++;
+localStorage.setItem("visitors", visitors);
+document.getElementById("visitors").innerText = visitors;
+
+// 🔒 Prevent duplicate join
+if(localStorage.getItem("joined")){
+    document.getElementById("joinBtn").disabled = true;
+    document.getElementById("message").innerText = "You are already a Team Giri member.";
+}
+
+// 🎯 Join Button Logic
+document.getElementById("joinBtn").addEventListener("click", async () => {
+
+    const username = document.getElementById("username").value.trim();
+
+    if(!username){
+        alert("Enter your name first!");
+        return;
+    }
+
+    // Save to Firebase
+    await addDoc(collection(db, "team_members"), {
+        username: username,
+        joined_at: serverTimestamp()
+    });
+
+    // Save locally
+    localStorage.setItem("joined", true);
+
+    // UI updates
+    document.getElementById("message").innerText = "Welcome to Team Giri!";
+    document.getElementById("joinBtn").disabled = true;
+
+    // 🎉 Confetti
+    confetti({
+        particleCount:150,
+        spread:70,
+        origin:{ y:0.6 }
+    });
+});
+
+// 🔴 Real-time member count
+onSnapshot(collection(db, "team_members"), (snapshot) => {
+
+    const count = snapshot.size;
+
+    document.getElementById("count").innerText = count;
+    document.getElementById("members").innerText = count;
+
+    let rate = ((count / visitors) * 100).toFixed(1);
+    document.getElementById("rate").innerText = rate + "%";
+});
+
+</script>
+
+</body>
+</html>
