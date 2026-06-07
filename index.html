@@ -8,114 +8,155 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
 <style>
+
+/* 🌌 Apple-style base */
 body{
     margin:0;
-    font-family:Poppins;
-    background: linear-gradient(135deg,#0b3d91,#1e90ff);
+    font-family:-apple-system, BlinkMacSystemFont, "San Francisco", sans-serif;
+    background: radial-gradient(circle at top, #0b3d91, #000);
     color:white;
     text-align:center;
+    overflow-x:hidden;
 }
 
-.container{
-    margin-top:40px;
+/* ✨ Hero Section */
+.hero{
+    padding:100px 20px 60px;
 }
 
-.glass{
-    background: rgba(255,255,255,0.1);
-    backdrop-filter: blur(15px);
-    border-radius:20px;
-    padding:20px;
+.hero h1{
+    font-size:48px;
+    font-weight:600;
+    letter-spacing:-1px;
+}
+
+.hero p{
+    font-size:18px;
+    color:#ccc;
+    margin-top:10px;
+}
+
+/* 💎 Glass Card */
+.card{
+    margin:40px auto;
+    padding:30px;
     width:90%;
     max-width:420px;
-    margin:auto;
+    border-radius:25px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(25px);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
 }
 
+/* 🧠 Input */
 input{
-    width:90%;
-    padding:12px;
-    border-radius:10px;
+    width:100%;
+    padding:14px;
+    border-radius:12px;
     border:none;
-    margin-bottom:15px;
+    margin-bottom:20px;
     font-size:16px;
+    outline:none;
 }
 
+/* 🚀 Apple Button */
 button{
-    padding:15px;
-    font-size:18px;
+    width:100%;
+    padding:16px;
     border:none;
-    border-radius:12px;
+    border-radius:14px;
+    font-size:18px;
     cursor:pointer;
-    background:#00ffcc;
+    background: linear-gradient(90deg,#00ffcc,#00c3ff);
     color:black;
+    font-weight:600;
     transition:0.3s;
 }
 
 button:hover{
-    transform:scale(1.05);
+    transform:scale(1.03);
+    box-shadow:0 0 20px rgba(0,255,204,0.5);
 }
 
 button:disabled{
     background:gray;
-    cursor:not-allowed;
 }
 
+/* 📊 Stats */
 .stats{
     display:flex;
-    justify-content:space-around;
-    margin-top:20px;
+    justify-content:space-between;
+    margin-top:25px;
 }
 
-.card{
-    background: rgba(255,255,255,0.1);
-    padding:10px;
-    border-radius:10px;
-    width:30%;
+.stat{
+    text-align:center;
 }
 
+.stat h2{
+    font-size:22px;
+    margin:0;
+}
+
+/* 👥 Recent */
 #recent{
-    margin-top:20px;
+    margin-top:25px;
     text-align:left;
-    font-size:14px;
-    max-height:150px;
+    max-height:120px;
     overflow:auto;
+    font-size:14px;
 }
+
+/* ✨ Smooth Fade */
+.fade{
+    animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
 </style>
 </head>
 
 <body>
 
-<div class="container">
-<div class="glass">
+<div class="hero fade">
+    <h1>Join Team Giri</h1>
+    <p>Be part of something bigger.</p>
+</div>
 
-<h2>🚀 Join Team Giri</h2>
+<div class="card fade">
 
-<input type="text" id="username" placeholder="Enter your name">
+<input id="username" placeholder="Enter your name">
 
 <button id="joinBtn">🚀 Join Team Giri</button>
 
 <p id="message"></p>
 
-<h3>Team Giri Members: <span id="count">0</span></h3>
+<h2 style="margin-top:20px;">
+    <span id="count">0</span> Members
+</h2>
 
 <div class="stats">
-    <div class="card">
-        <h4 id="visitors">0</h4>
+    <div class="stat">
+        <h2 id="visitors">0</h2>
         <p>Visitors</p>
     </div>
-    <div class="card">
-        <h4 id="members">0</h4>
+    <div class="stat">
+        <h2 id="members">0</h2>
         <p>Members</p>
     </div>
-    <div class="card">
-        <h4 id="rate">0%</h4>
+    <div class="stat">
+        <h2 id="rate">0%</h2>
         <p>Join Rate</p>
     </div>
 </div>
 
-<h3 style="margin-top:20px;">🔥 Recent Supporters</h3>
+<h3 style="margin-top:20px;">Recent Supporters</h3>
 <div id="recent"></div>
 
-</div>
 </div>
 
 <script type="module">
@@ -136,12 +177,9 @@ import {
 
 // 🔑 Config
 const firebaseConfig = {
-  apiKey: "AIzaSyAvkx1hYKMyL5zxqFNWAqNH6bSJu4rf38k",
-  authDomain: "team-giri.firebaseapp.com",
-  projectId: "team-giri",
-  storageBucket: "team-giri.firebasestorage.app",
-  messagingSenderId: "425449044843",
-  appId: "1:425449044843:web:e401910f764451354f6a2e"
+  apiKey: "YOUR_KEY",
+  authDomain: "YOUR_DOMAIN",
+  projectId: "YOUR_PROJECT_ID",
 };
 
 const app = initializeApp(firebaseConfig);
@@ -156,7 +194,7 @@ document.getElementById("visitors").innerText = visitors;
 // 🔒 Prevent duplicate
 if(localStorage.getItem("joined")){
     document.getElementById("joinBtn").disabled = true;
-    document.getElementById("message").innerText = "You are already a Team Giri member.";
+    document.getElementById("message").innerText = "You are already a member.";
 }
 
 // 🚀 Join
@@ -170,8 +208,8 @@ document.getElementById("joinBtn").onclick = async () => {
     }
 
     await addDoc(collection(db,"team_members"),{
-        username: name,
-        joined_at: serverTimestamp()
+        username:name,
+        joined_at:serverTimestamp()
     });
 
     localStorage.setItem("joined",true);
@@ -179,35 +217,32 @@ document.getElementById("joinBtn").onclick = async () => {
     document.getElementById("joinBtn").disabled = true;
     document.getElementById("message").innerText = "Welcome to Team Giri!";
 
-    confetti({particleCount:150, spread:70});
+    confetti({particleCount:120, spread:70});
 };
 
-// 🔴 Real-time count
-onSnapshot(collection(db,"team_members"), (snapshot)=>{
-
-    const count = snapshot.size;
+// 🔴 Live count
+onSnapshot(collection(db,"team_members"), (snap)=>{
+    const count = snap.size;
 
     document.getElementById("count").innerText = count;
     document.getElementById("members").innerText = count;
 
     let rate = ((count/visitors)*100).toFixed(1);
-    document.getElementById("rate").innerText = rate + "%";
+    document.getElementById("rate").innerText = rate+"%";
 });
 
-// 🔥 Recent users
+// 👥 Recent users
 const q = query(
     collection(db,"team_members"),
     orderBy("joined_at","desc"),
     limit(5)
 );
 
-onSnapshot(q, (snapshot)=>{
-    let html = "";
-
-    snapshot.forEach(doc=>{
+onSnapshot(q, (snap)=>{
+    let html="";
+    snap.forEach(doc=>{
         html += `<p>👤 ${doc.data().username}</p>`;
     });
-
     document.getElementById("recent").innerHTML = html;
 });
 
