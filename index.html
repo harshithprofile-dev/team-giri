@@ -5,20 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Team Giri</title>
 
-<!-- Confetti -->
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
 <style>
 body{
     margin:0;
-    font-family: 'Poppins', sans-serif;
+    font-family:Poppins;
     background: linear-gradient(135deg,#0b3d91,#1e90ff);
     color:white;
     text-align:center;
 }
 
 .container{
-    margin-top:50px;
+    margin-top:40px;
 }
 
 .glass{
@@ -27,7 +26,7 @@ body{
     border-radius:20px;
     padding:20px;
     width:90%;
-    max-width:400px;
+    max-width:420px;
     margin:auto;
 }
 
@@ -41,7 +40,7 @@ input{
 }
 
 button{
-    padding:15px 25px;
+    padding:15px;
     font-size:18px;
     border:none;
     border-radius:12px;
@@ -52,7 +51,7 @@ button{
 }
 
 button:hover{
-    transform: scale(1.05);
+    transform:scale(1.05);
 }
 
 button:disabled{
@@ -71,6 +70,14 @@ button:disabled{
     padding:10px;
     border-radius:10px;
     width:30%;
+}
+
+#recent{
+    margin-top:20px;
+    text-align:left;
+    font-size:14px;
+    max-height:150px;
+    overflow:auto;
 }
 </style>
 </head>
@@ -105,12 +112,15 @@ button:disabled{
     </div>
 </div>
 
+<h3 style="margin-top:20px;">🔥 Recent Supporters</h3>
+<div id="recent"></div>
+
 </div>
 </div>
 
 <script type="module">
 
-// 🔥 Firebase Imports
+// 🔥 Firebase
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -118,10 +128,13 @@ import {
     collection,
     addDoc,
     onSnapshot,
-    serverTimestamp
+    serverTimestamp,
+    query,
+    orderBy,
+    limit
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// 🔑 Your Firebase Config
+// 🔑 Config
 const firebaseConfig = {
   apiKey: "AIzaSyAvkx1hYKMyL5zxqFNWAqNH6bSJu4rf38k",
   authDomain: "team-giri.firebaseapp.com",
@@ -131,63 +144,71 @@ const firebaseConfig = {
   appId: "1:425449044843:web:e401910f764451354f6a2e"
 };
 
-// 🚀 Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// 👀 Visitor Counter (local)
+// 👀 Visitors
 let visitors = localStorage.getItem("visitors") || 0;
 visitors++;
 localStorage.setItem("visitors", visitors);
 document.getElementById("visitors").innerText = visitors;
 
-// 🔒 Prevent duplicate join
+// 🔒 Prevent duplicate
 if(localStorage.getItem("joined")){
     document.getElementById("joinBtn").disabled = true;
     document.getElementById("message").innerText = "You are already a Team Giri member.";
 }
 
-// 🎯 Join Button Logic
-document.getElementById("joinBtn").addEventListener("click", async () => {
+// 🚀 Join
+document.getElementById("joinBtn").onclick = async () => {
 
-    const username = document.getElementById("username").value.trim();
+    const name = document.getElementById("username").value.trim();
 
-    if(!username){
-        alert("Enter your name first!");
+    if(!name){
+        alert("Enter your name");
         return;
     }
 
-    // Save to Firebase
-    await addDoc(collection(db, "team_members"), {
-        username: username,
+    await addDoc(collection(db,"team_members"),{
+        username: name,
         joined_at: serverTimestamp()
     });
 
-    // Save locally
-    localStorage.setItem("joined", true);
+    localStorage.setItem("joined",true);
 
-    // UI updates
-    document.getElementById("message").innerText = "Welcome to Team Giri!";
     document.getElementById("joinBtn").disabled = true;
+    document.getElementById("message").innerText = "Welcome to Team Giri!";
 
-    // 🎉 Confetti
-    confetti({
-        particleCount:150,
-        spread:70,
-        origin:{ y:0.6 }
-    });
-});
+    confetti({particleCount:150, spread:70});
+};
 
-// 🔴 Real-time member count
-onSnapshot(collection(db, "team_members"), (snapshot) => {
+// 🔴 Real-time count
+onSnapshot(collection(db,"team_members"), (snapshot)=>{
 
     const count = snapshot.size;
 
     document.getElementById("count").innerText = count;
     document.getElementById("members").innerText = count;
 
-    let rate = ((count / visitors) * 100).toFixed(1);
+    let rate = ((count/visitors)*100).toFixed(1);
     document.getElementById("rate").innerText = rate + "%";
+});
+
+// 🔥 Recent users
+const q = query(
+    collection(db,"team_members"),
+    orderBy("joined_at","desc"),
+    limit(5)
+);
+
+onSnapshot(q, (snapshot)=>{
+    let html = "";
+
+    snapshot.forEach(doc=>{
+        html += `<p>👤 ${doc.data().username}</p>`;
+    });
+
+    document.getElementById("recent").innerHTML = html;
 });
 
 </script>
